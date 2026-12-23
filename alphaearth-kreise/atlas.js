@@ -5,6 +5,7 @@
 let KARTE_FARBIG = true;    // Punkt berühren: Karte in der Farbe des Punkts (true) oder grau (false); Taste M wechselt
 const DAUER = 3000;         // Millisekunden für den Durchlauf durch die 64 Dimensionen
 const TEMPO = [.3,1.7,.5];  // sein Tempo am Anfang, am Gipfel und am Ende (im Verhältnis zueinander)
+const SCHWARZ = 500;        // so lange bleibt die Karte nach dem Laden schwarz, bevor er beginnt, in Millisekunden
 const GIPFEL = .55;         // wann er am schnellsten ist, 0 bis 1
 const WEITE = 3;            // so viele Dimensionen fließen im Durchlauf ineinander; größer = weicher
 const BLENDE = 110;         // Trägheit der Überblendungen, in Millisekunden
@@ -233,14 +234,17 @@ const dimension=(i,a)=>{if(!B.bogen)return;hg.globalCompositeOperation='copy';hg
 let gezeigt=null;const namen=[];
 const kurz_=new Map,kurzname=k=>{if(!kurz_.has(k))kurz_.set(k,kurzfuer(k));return kurz_.get(k)};
 const kurzfuer=k=>(ALLE?KR:GEBIETE.deutschland.kreise.filter(q=>q.ags.slice(0,2)===k.ags.slice(0,2))).some(q=>q.ags!==k.ags&&q.kurz.split(' (')[0]===k.kurz)||/\(Oldb\)/.test(k.kurz)?(k.name.startsWith('Stadt')?k.kurz.split(' (')[0]+', Stadt':k.kurz+', Land'):k.kurz;
+// erst: vom Öffnen der Seite bis zum ersten Durchlauf bleibt die Karte schwarz. Eine Berührung oder 4 Sekunden Warten auf die Ebenen zeigen sie sofort
+let erst=!still;const erstEnde=()=>{if(erst&&lauf==null){erst=false;mal()}};setTimeout(erstEnde,4000);for(const x of['pointerdown','keydown'])addEventListener(x,erstEnde,{capture:true,passive:true});
 // Weg des Durchlaufs, 0 bis 1: das Tempo geht weich von TEMPO[0] über TEMPO[1] zu TEMPO[2]
 const schwung=u=>{const f=(x,a,b)=>a*x+(b-a)*(x/2-Math.sin(Math.PI*x)/2/Math.PI),[a,b,c]=TEMPO,g=GIPFEL,A=g*(a+b)/2;return(u<g?g*f(u/g,a,b):A+(1-g)*f((u-g)/(1-g),b,c))/(A+(1-g)*(b+c)/2)};
 function bild(t){geplant=false;const dt=Math.min(50,t-letzt);letzt=t;let weiter=false,p=null;const e=still?1:1-Math.exp(-dt/BLENDE);
   const zu=(a,z)=>{const n=a+(z-a)*e;if(Math.abs(z-n)<.004)return z;weiter=true;return n};
-  if(lauf!=null){p=t<lauf?(t-lauf)/35:74*schwung(Math.min(1,(t-lauf)/DAUER));weiter=true;if(p<0)gew.fill(0),gew[64]=klemm(-p/8);
-    else{const e=klemm((p-62)/6);for(let i=0;i<64;i++)gew[i]=klemm(1-Math.abs(i-p)/WEITE)/WEITE*(1-e);gew[64]=e}
+  if(lauf!=null){p=t<lauf?(t-lauf)/35:74*schwung(Math.min(1,(t-lauf)/DAUER));weiter=true;if(p<0)gew.fill(0),gew[64]=erst?0:klemm(-p/8);
+    else{erst=false;let e=klemm((p-24)/46);e=e*e*(3-2*e); // die Ebenen sammeln sich, ab der 24. blendet die fertige Karte ein: alle 64 zusammen wären fast weiß
+      satt=klemm(p/6);for(let i=0;i<64;i++)gew[i]=klemm((p-i)/WEITE)*Math.max(1,Math.min(64,p))**-.75*(1-e);gew[64]=e}
     if(p>=73.999){lauf=p=null;gew.fill(0);gew[64]=1}
-  }else{const a=B.bogen?aktiv():new Set,n=teil(a.size);satt=zu(satt,a.size>1?1:0);for(let i=0;i<65;i++)gew[i]=zu(gew[i],i===64?+!a.size:a.has(i)?n:0)}
+  }else{const a=B.bogen?aktiv():new Set,n=teil(a.size);satt=zu(satt,a.size>1?1:0);for(let i=0;i<65;i++)gew[i]=zu(gew[i],i===64?+(!a.size&&!erst):a.has(i)?n:0);if(erst)gew[64]=0}
   const k=p!=null?-1:unter>=0?unter:landU>=0?-1:fest,lg=p!=null||k>=0?-1:landU,mit=lg>=0?new Set(LA[lg].kreise):null;
   if(heim&&(k>=0||lg>=0||p!=null||ordnung!=='lage'||!zoom&&(heim.rest-=dt)<0))heim=null;if(heim)weiter=true;
   for(let i=0;i<an.length;i++){an[i]=zu(an[i],i===k||mit?.has(i)||heim?.h.has(i)?1:0)}
@@ -287,18 +291,18 @@ function bild(t){geplant=false;const dt=Math.min(50,t-letzt);letzt=t;let weiter=
       const [cx,cy,e]=GEBIET.geo;g.save();g.translate(ox+(cx-e/2)*a,oy-(cy+e/2)*a);g.scale(e*a,e*a);g.strokeStyle='#000';g.lineJoin='round';g.lineWidth=KANTE*(zoom?1.6:1)/(e*a);for(const i of wer){g.globalAlpha=eins?1-zt**4:an[i];g.stroke(pfade[i])}g.restore();g.globalAlpha=1}}
   const ox=ortW?(K.x+ortW.x*K.s)*kam.z+kam.x:0,oy=ortW?(K.y+ortW.y*K.s)*kam.z+kam.y:0;if(ortW&&alsKarte&&ox>R.x&&ox<R.x+R.w&&oy>R.y&&oy<R.y+R.h){g.globalAlpha=1;g.lineWidth=2;for(const [f,q] of[['#000',MESSRING+2],['#fff',MESSRING]]){g.strokeStyle=f;g.beginPath();g.arc(ox,oy,q,0,7);g.stroke()}}
   if(rahmen>0){g.globalAlpha=rahmen;g.drawImage(rand,0,0,W,H)}g.globalAlpha=1;dg.clearRect(0,0,DW,DH);
-  for(let i=0;i<64;i++){const [x,y]=ort(i),offen=p==null||p>i,v=p==null?werte[i]:werte[i]*(1-(1-klemm((p-i)/9))**3),a=p!=null?klemm(1-(p-i-1)/9):klemm(gew[i]/teil(aktiv().size));
+  for(let i=0;i<64;i++){const [x,y]=ort(i),offen=p==null?!erst:p>i,v=p==null?werte[i]:werte[i]*(1-(1-klemm((p-i)/9))**3),a=p!=null?1:klemm(gew[i]/teil(aktiv().size));
     dg.globalAlpha=p!=null?1:Math.max(.38,gew[64],a);dg.fillStyle=offen?misch(F[i],Math.max(gew[64],a),.45+.55*v):'#222';
     dg.beginPath();dg.arc(x,y,offen?(.10+.36*Math.sqrt(v))*P.z:P.z*.06,0,7);dg.fill();
     if(p==null&&(dim===i||wahl.has(i))){dg.globalAlpha=wahl.has(i)?1:.55;dg.strokeStyle='#fff';dg.lineWidth=1.5;dg.beginPath();dg.arc(x,y,P.z*.49,0,7);dg.stroke()}}
   g.globalAlpha=1;
-  const l=p!=null?Math.max(0,Math.min(63,Math.floor(p))):dim,s=p==null&&wahl.size?`${aktiv().size} gewählt ×`:l==null?'64 Dimensionen':`${l+1} von 64`,n=(fest>=0?KR[fest]:{name:GEBIET.titel}).name;schild(); // Überschrift nur für das Gebiet oder den gewählten Kreis, der berührte steht am Zeiger
+  const l=p!=null?(p<0?null:Math.min(63,Math.floor(p))):dim,s=p==null&&wahl.size?`${aktiv().size} gewählt ×`:l==null?'64 Dimensionen':`${l+1} von 64`,n=(fest>=0?KR[fest]:{name:GEBIET.titel}).name;schild(); // Überschrift nur für das Gebiet oder den gewählten Kreis, der berührte steht am Zeiger
   const z=[k,ordnung,fest,lg,!!ortW,[...wahl].join('.')].join();if(z!==gezeigt){gezeigt=z;
     const kl=landVonKreis(ORDNER);$('sorte').textContent=ortW?`Werte an diesem Ort, Feld von ${Math.round(GEBIET.geo[2]/T/10)*10} Metern`:kl?GEBIETE.deutschland.laender.find(l=>l.ordner===kl).name:KR.length<2?'Bundesland und Stadt zugleich':lg>=0?LA[lg].name:ordnung==='lage'&&k>=0&&k!==fest?KR[k].name:ALLE&&ordnung==='lage'&&k<0?'':ALLE&&k>=0&&ordnung==='lage'?LA.find(l=>l.kreise.includes(k)).name:ordnung==='lage'?(k<0?KR.length+(KR.length<3?' kreisfreie Städte':' Kreise und kreisfreie Städte'):'in '+GEBIET.titel):fest<0?(k>=0?KR[k].name:'Ähnliche Kreise liegen beieinander'):k===fest?(wahl.size?`Ähnlichste zuerst, nach ${wahl.size===1?'1 Dimension':wahl.size+' Dimensionen'}`:'Ähnlichste zuerst, Zeile für Zeile'):rang&&k>=0?`Platz ${rang[k]+1} von ${KR.length}, ähnlich zu ${kurzname(KR[fest])}`:'';$('flaeche').textContent=(k>=0?KR[k]:lg>=0?LA[lg]:GEBIET).km2.toLocaleString('de-DE')+' km²';for(const b of namen)b.classList.toggle('an',b.dataset.n===(ALLE&&!rang?LA[lg>=0?lg:k>=0?landVon[k]:-1]?.ordner:k>=0?KR[k].ags:ORDNER));weg(-1,fest);$('netz').hidden=ordnung!=='lage'}
   if($('zahl').textContent!==s)$('zahl').textContent=s;$('zahl').disabled=!wahl.size;$('zahl').title=wahl.size?'Auswahl aufheben':'';$('zahl').style.color=l==null&&!wahl.size?'':'#fff';if($('name').textContent!==n){const h=$('name');h.textContent=n;h.style.fontSize='';if(h.scrollWidth>h.clientWidth)h.style.fontSize=parseFloat(getComputedStyle(h).fontSize)*h.clientWidth/h.scrollWidth*.99+'px'} // lange Namen kleiner statt umbrechen, sonst springt die Spalte
   if(weiter)mal();if(zoomEnde)setTimeout(ruhe)}
 function mal(){if(GEBIET&&W&&!geplant){geplant=true;requestAnimationFrame(bild)}}
-const start=()=>{dim=ortW=null;unter=-1;waehle(-1);if(!still)lauf=performance.now()+350;mal()};
+const start=()=>{dim=ortW=null;unter=-1;waehle(-1);if(!still)lauf=performance.now()+(erst?SCHWARZ:350);mal()};
 
 // ---- Bedienung ----
 // Eine Stufe hinaus: Knopf über der Überschrift, Klick ins Leere, Escape
@@ -392,5 +396,5 @@ addEventListener('hashchange',geh);
 // Start: Deutschland immer laden, denn es kennt die Länder; dann das Gebiet aus der Adresse
 (async()=>{await skript('deutschland/daten.js');const n=wunschziel();const l=lade(n);if(!window.GEBIETE[n])await l;setze(n);werte.set(GEBIET.werte);
   const ro=new ResizeObserver(mass);ro.observe(cv.parentNode);ro.observe(document.body);ro.observe(dv.parentNode);document.fonts?.ready.then(()=>W&&mass());
-  await l;await hol(n,'bogen');vorlesen(n);if(ORDNER===n&&!zoom)start();vorfuehren();geh()})().catch(f=>{console.error(f);mal()});
+  await l;await hol(n,'bogen');vorlesen(n);if(ORDNER===n&&!zoom)start();vorfuehren();geh()})().catch(f=>{console.error(f);erst=false;mal()});
 }
