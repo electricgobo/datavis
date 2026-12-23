@@ -3,7 +3,9 @@
 
 // ---- Werte zum Spielen ----
 let KARTE_FARBIG = true;    // Punkt berühren: Karte in der Farbe des Punkts (true) oder grau (false); Taste M wechselt
-const TAKT = 35;            // Millisekunden je Dimension im Durchlauf
+const DAUER = 3000;         // Millisekunden für den Durchlauf durch die 64 Dimensionen
+const TEMPO = [.3,1.7,.5];  // sein Tempo am Anfang, am Gipfel und am Ende (im Verhältnis zueinander)
+const GIPFEL = .55;         // wann er am schnellsten ist, 0 bis 1
 const WEITE = 3;            // so viele Dimensionen fließen im Durchlauf ineinander; größer = weicher
 const BLENDE = 110;         // Trägheit der Überblendungen, in Millisekunden
 const FOLGEN = 120;         // so träge gehen die Punkte von einem Kreis zum nächsten, in Millisekunden
@@ -231,11 +233,13 @@ const dimension=(i,a)=>{if(!B.bogen)return;hg.globalCompositeOperation='copy';hg
 let gezeigt=null;const namen=[];
 const kurz_=new Map,kurzname=k=>{if(!kurz_.has(k))kurz_.set(k,kurzfuer(k));return kurz_.get(k)};
 const kurzfuer=k=>(ALLE?KR:GEBIETE.deutschland.kreise.filter(q=>q.ags.slice(0,2)===k.ags.slice(0,2))).some(q=>q.ags!==k.ags&&q.kurz.split(' (')[0]===k.kurz)||/\(Oldb\)/.test(k.kurz)?(k.name.startsWith('Stadt')?k.kurz.split(' (')[0]+', Stadt':k.kurz+', Land'):k.kurz;
+// Weg des Durchlaufs, 0 bis 1: das Tempo geht weich von TEMPO[0] über TEMPO[1] zu TEMPO[2]
+const schwung=u=>{const f=(x,a,b)=>a*x+(b-a)*(x/2-Math.sin(Math.PI*x)/2/Math.PI),[a,b,c]=TEMPO,g=GIPFEL,A=g*(a+b)/2;return(u<g?g*f(u/g,a,b):A+(1-g)*f((u-g)/(1-g),b,c))/(A+(1-g)*(b+c)/2)};
 function bild(t){geplant=false;const dt=Math.min(50,t-letzt);letzt=t;let weiter=false,p=null;const e=still?1:1-Math.exp(-dt/BLENDE);
   const zu=(a,z)=>{const n=a+(z-a)*e;if(Math.abs(z-n)<.004)return z;weiter=true;return n};
-  if(lauf!=null){p=(t-lauf)/TAKT;weiter=true;if(p<0)gew.fill(0),gew[64]=klemm(-p/8);
+  if(lauf!=null){p=t<lauf?(t-lauf)/35:74*schwung(Math.min(1,(t-lauf)/DAUER));weiter=true;if(p<0)gew.fill(0),gew[64]=klemm(-p/8);
     else{const e=klemm((p-62)/6);for(let i=0;i<64;i++)gew[i]=klemm(1-Math.abs(i-p)/WEITE)/WEITE*(1-e);gew[64]=e}
-    if(p>=74){lauf=p=null;gew.fill(0);gew[64]=1}
+    if(p>=73.999){lauf=p=null;gew.fill(0);gew[64]=1}
   }else{const a=B.bogen?aktiv():new Set,n=teil(a.size);satt=zu(satt,a.size>1?1:0);for(let i=0;i<65;i++)gew[i]=zu(gew[i],i===64?+!a.size:a.has(i)?n:0)}
   const k=p!=null?-1:unter>=0?unter:landU>=0?-1:fest,lg=p!=null||k>=0?-1:landU,mit=lg>=0?new Set(LA[lg].kreise):null;
   if(heim&&(k>=0||lg>=0||p!=null||ordnung!=='lage'||!zoom&&(heim.rest-=dt)<0))heim=null;if(heim)weiter=true;
