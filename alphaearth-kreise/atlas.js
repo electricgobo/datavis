@@ -4,9 +4,9 @@
 // ---- Werte zum Spielen ----
 let KARTE_FARBIG = true;    // Punkt berühren: Karte in der Farbe des Punkts (true) oder grau (false); Taste M wechselt
 const DAUER = 3000;         // Millisekunden für den Durchlauf durch die 64 Dimensionen
-const TEMPO = [.3,1.7,.5];  // sein Tempo am Anfang, am Gipfel und am Ende (im Verhältnis zueinander)
+const TEMPO = [.12,1.7,1.1];  // sein Tempo am Anfang, am Gipfel und am Ende (im Verhältnis zueinander)
 const SCHWARZ = 500;        // so lange bleibt die Karte nach dem Laden schwarz, bevor er beginnt, in Millisekunden
-const GIPFEL = .55;         // wann er am schnellsten ist, 0 bis 1
+const GIPFEL = .65;         // wann er am schnellsten ist, 0 bis 1
 const WEITE = 3;            // so viele Dimensionen fließen im Durchlauf ineinander; größer = weicher
 const BLENDE = 110;         // Trägheit der Überblendungen, in Millisekunden
 const FOLGEN = 120;         // so träge gehen die Punkte von einem Kreis zum nächsten, in Millisekunden
@@ -45,8 +45,10 @@ const rgb=(c,h=1)=>`rgb(${c.map(v=>Math.round(v*h)).join()})`,misch=(c,a,h)=>rgb
 const BL={},skript=u=>new Promise((ok,no)=>{const x=document.createElement('script');x.onload=()=>{ok();x.remove()};x.onerror=no;x.src=u;document.head.append(x)});
 const eintrag=n=>BL[n]??={B:{},tex:{},lauf:{}};
 const istKreis=n=>/^\d/.test(n);  // Kreise heißen nach ihrem Schlüssel, Länder nach ihrem Namen
+// Handys haben wenig Speicher: Karten kleiner entpacken und die Ebenen verlassener Gebiete freigeben, sonst lädt Safari die Seite neu
+const HANDY=Math.min(screen.width,screen.height)<600,HANDYBILD=1200;
 // Als ImageBitmap, sonst entpackt der Browser das Bild erst beim ersten Zeichnen und die Bewegung hakt
-const fertig=async(n,u,bild)=>{const e=eintrag(n),b=e.B,i=await createImageBitmap(bild);if(e.B!==b)return i.close();if(gpu()&&u!=='bogen')e.tex[u]??=GL.laden(i);e.B[u]=i;mal()};
+const fertig=async(n,u,bild)=>{const e=eintrag(n),b=e.B,i=await(HANDY&&u!=='bogen'&&bild.naturalWidth>HANDYBILD?createImageBitmap(bild,{resizeWidth:HANDYBILD,resizeHeight:Math.round(HANDYBILD*bild.naturalHeight/bild.naturalWidth),resizeQuality:'high'}).catch(()=>createImageBitmap(bild)):createImageBitmap(bild));if(e.B!==b)return i.close();if(gpu()&&u!=='bogen')e.tex[u]??=GL.laden(i);e.B[u]=i;mal()};
 const hol=(n,u)=>{const e=eintrag(n);if(istKreis(n))return u==='karte'?null:e.lauf[u]??=(async()=>{const i=new Image;i.src=GEBIETE[n].bilder[u];await i.decode();await fertig(n,u,i)})();return e.lauf[u]??=new Promise((ok,no)=>{const x=document.createElement('script');x.onerror=no;
   x.onload=()=>{x.remove();const i=new Image;i.src=IMAGES[u];delete IMAGES[u];i.decode().then(()=>fertig(n,u,i)).then(ok,no)};x.src=`${n}/${u}.js`;document.head.append(x)}).catch(f=>{delete e.lauf[u];throw f})};
 const lade=async n=>{if(istKreis(n)){if(!window.GEBIETE[n])await(eintrag(n).daten??=skript(`kreise/${n}.js`).catch(f=>{delete BL[n].daten;throw f}));return hol(n,'farbe')}
@@ -90,6 +92,7 @@ const setze=n=>{kamAus();feinA=0;ORDNER=n;GEBIET=GEBIETE[n];const e=eintrag(n);B
   const u=(f,p)=>kasten.reduce((a,k)=>Math[f](a,p(k)),f==='min'?9:-9);BREIT=u('max',k=>k[0]+k[2])-u('min',k=>k[0]);HOCH=u('max',k=>k[1]+k[3])-u('min',k=>k[1]); // Umriss, damit die Karte den Rahmen füllt
   const o=()=>KR.map(()=>({x:0,y:0,f:1}));da=o();woher=o();wohin=o();an=KR.map(()=>0);spaet=KR.map(()=>0);sicht=KR.map(()=>1);kurz_.clear();gezeigt=null;unter=landU=fest=-1;dim=null;rang=null;listeVon=n+',-1';
   ortW=null;document.title='alphaearth-kreise: '+GEBIET.titel;$('schalter').classList.toggle('aus',KR.length<3);zeichen();$('naeher').hidden=!WEITER||KR.length>1;griffe.clear();register();
+  if(HANDY)for(const x in BL)if(x!==n&&BL[x].B.bogen){BL[x].B.bogen.close();delete BL[x].B.bogen;delete BL[x].lauf.bogen;BL[x].w=null}
   for(const x in BL)if(x!==n&&x!=='deutschland'&&x!==landVonKreis(n)){for(const t of Object.values(BL[x].tex))GL.frei(t);for(const i of Object.values(BL[x].B))i.close();BL[x].B={};BL[x].w=null;BL[x].tex={};BL[x].lauf={}}}; // Bilder anderer Länder freigeben
 
 // Geografische Koordinaten nach UTM 32 (Transversale Mercator, GRS80), dann auf den Bildschirm
@@ -194,11 +197,12 @@ const feinTex=()=>{const e=eintrag(ORDNER);if(gpu()&&B.fein&&e.tex.farbe)GL.lade
 const feiner=async n=>{const e=eintrag(n),b=e.B;if(!FEIN.includes(n)||b.fein)return;await skript(`kreise20/${n}.js`);const i=new Image;i.src=IMAGES.fein;delete IMAGES.fein;await i.decode();const f=await createImageBitmap(i);if(n!==ORDNER||zoom||e.B!==b)return f.close();b.fein=f;feinTex();mal()};
 const ortsnamen=async n=>{if(ALLE)return;const l=KR[0].ags.slice(0,2);if(window.ORTE?.[l])return;await skript(`orte/${l}.js`);if(n===ORDNER&&!zoom){const a=nahtA;netz();nahtA=a;mal()}};
 const vorlesen=n=>setTimeout(()=>{passe();ortsnamen(n).catch(console.error);feiner(n).catch(console.error);if(n===ORDNER&&!zoom&&KR.length<2)ablesen()},150); // damit die erste Berührung nicht stockt
+const duenn=()=>Math.min(1,K.s/750); // auf kleinen Karten feinere Grenzen, sonst decken sie zu viel zu
 const netz=()=>{nahtA=0;netzAlt=false;const q=cv.width/W,K1=K;if(KR.length<2)K={s:K.s*kam.z,x:K.x*kam.z+kam.x,y:K.y*kam.z+kam.y};for(const c of[grund,rand,naht]){c.width=cv.width;c.height=cv.height;c.getContext('2d').setTransform(q,0,0,q,0,0)}
   const a=grund.getContext('2d'),b=rand.getContext('2d'),r=R;
   a.save();a.beginPath();a.rect(r.x,r.y,r.w,r.h);a.clip();
   a.save();a.translate(K.x,K.y);a.scale(K.s,K.s);a.lineWidth=1/K.s;a.strokeStyle='#333';a.stroke(nachbar);a.restore();
-  {const n=naht.getContext('2d');n.save();n.translate(K.x,K.y);n.scale(K.s,K.s);n.strokeStyle='#000';n.lineJoin='round';n.globalAlpha=ALLE?.35:.55;n.lineWidth=1/K.s;if(KR.length>1)for(const p of pfade)n.stroke(p);if(ALLE){n.globalAlpha=1;n.lineWidth=1.6/K.s;n.stroke(nachbar)}n.restore()}
+  {const n=naht.getContext('2d');n.save();n.translate(K.x,K.y);n.scale(K.s,K.s);n.strokeStyle='#000';n.lineJoin='round';n.globalAlpha=ALLE?.35:.55;n.lineWidth=duenn()/K.s;if(KR.length>1)for(const p of pfade)n.stroke(p);if(ALLE){n.globalAlpha=1;n.lineWidth=1.6*duenn()/K.s;n.stroke(nachbar)}n.restore()}
   b.font='500 10px Inter,system-ui,sans-serif';b.fillStyle='#8a8a8a';b.textBaseline='middle';b.strokeStyle='#8a8a8a';b.lineWidth=1;
   const linie=(f,von,bis,text,senk)=>{const p=[];for(let i=0;i<=60;i++)p.push(f(von+(bis-von)*i/60));
     a.strokeStyle='#242424';a.lineWidth=1;a.beginPath();p.forEach((q,i)=>i?a.lineTo(...q):a.moveTo(...q));a.stroke();
@@ -288,7 +292,7 @@ function bild(t){geplant=false;const dt=Math.min(50,t-letzt);letzt=t;let weiter=
   // Scharfe Kante: am berührten Kreis im Bundesland und am Kreis, in den oder aus dem gefahren wird
   if(ordnung==='lage'&&!ALLE){const eins=KR.length<2,wer=eins?(zoom?.fahrt?[0]:[]):KR.map((_,i)=>i).filter(i=>an[i]>.01);
     if(wer.length&&(!zoom||zoom.fahrt)){let {a,ox,oy}=blick();if(zoom){const {von:v,nach:n}=zoom;a=v.a+(n.a-v.a)*zw;ox=v.ox+(n.ox-v.ox)*zw;oy=v.oy+(n.oy-v.oy)*zw}
-      const [cx,cy,e]=GEBIET.geo;g.save();g.translate(ox+(cx-e/2)*a,oy-(cy+e/2)*a);g.scale(e*a,e*a);g.strokeStyle='#000';g.lineJoin='round';g.lineWidth=KANTE*(zoom?1.6:1)/(e*a);for(const i of wer){g.globalAlpha=eins?1-zt**4:an[i];g.stroke(pfade[i])}g.restore();g.globalAlpha=1}}
+      const [cx,cy,e]=GEBIET.geo;g.save();g.translate(ox+(cx-e/2)*a,oy-(cy+e/2)*a);g.scale(e*a,e*a);g.strokeStyle='#000';g.lineJoin='round';g.lineWidth=KANTE*duenn()*(zoom?1.6:1)/(e*a);for(const i of wer){g.globalAlpha=eins?1-zt**4:an[i];g.stroke(pfade[i])}g.restore();g.globalAlpha=1}}
   const ox=ortW?(K.x+ortW.x*K.s)*kam.z+kam.x:0,oy=ortW?(K.y+ortW.y*K.s)*kam.z+kam.y:0;if(ortW&&alsKarte&&ox>R.x&&ox<R.x+R.w&&oy>R.y&&oy<R.y+R.h){g.globalAlpha=1;g.lineWidth=2;for(const [f,q] of[['#000',MESSRING+2],['#fff',MESSRING]]){g.strokeStyle=f;g.beginPath();g.arc(ox,oy,q,0,7);g.stroke()}}
   if(rahmen>0){g.globalAlpha=rahmen;g.drawImage(rand,0,0,W,H)}g.globalAlpha=1;dg.clearRect(0,0,DW,DH);
   for(let i=0;i<64;i++){const [x,y]=ort(i),offen=p==null?!erst:p>i,v=p==null?werte[i]:werte[i]*(1-(1-klemm((p-i)/9))**3),a=p!=null?1:klemm(gew[i]/teil(aktiv().size));
@@ -348,11 +352,20 @@ const nahAuf=e=>{if(!griffe.delete(e.pointerId)||griffe.size)return;direkt=false
 for(const x of['pointerup','pointercancel'])cv.addEventListener(x,nahAuf);
 cv.addEventListener('wheel',e=>{if(!WEITER||!imKreis()||nah.z<=1&&e.deltaY>0&&!e.ctrlKey)return;e.preventDefault();direkt=false;const d=Math.max(-120,Math.min(120,e.deltaY*(e.deltaMode===1?16:1)));naeher(Math.exp(-d*(e.ctrlKey?.012:.003)),pos(e))},{passive:false});
 {const [a,b]=$('naeher').children;a.onclick=()=>{direkt=false;naeher(1/1.6)};b.onclick=()=>{direkt=false;naeher(1.6)}}
-cv.addEventListener('pointerdown',e=>{if(!GEBIET||zoom||laedt)return;if(KR.length<2)return nahAb(e);const k=treffer(...pos(e)),t=performance.now();if(t-tipp<350){tipp=0;return start()}tipp=t;if(lauf!=null){lauf=null;return mal()}
-  dim=null;if(ALLE&&ordnung==='lage'){if(k>=0){tipp=0;zeigLand(landVon[k]);location.hash=LA[landVon[k]].ordner}else waehle(-1);return} // Deutschland: ins Bundesland fahren
+// Finger: erst das Loslassen an derselben Stelle zählt als Tippen. Senkrechtes Wischen rollt die Seite, zwei Finger zusammen führen eine Stufe hinaus, auseinander hinein
+let finger1=null,kneif=0;const hinein=k=>{tipp=0;if(ALLE&&ordnung==='lage'){zeigLand(landVon[k]);location.hash=LA[landVon[k]].ordner}else location.hash=ALLE?KR[k].ags:adresse(KR[k].ags)};
+const weite=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+cv.addEventListener('touchstart',e=>{if(e.touches.length===2){finger1=null;kneif=weite(e);e.preventDefault()}},{passive:false});
+cv.addEventListener('touchmove',e=>{if(e.touches.length!==2)return;if(e.cancelable)e.preventDefault();if(!kneif||!GEBIET||zoom||laedt)return;const f=weite(e)/kneif;if(f<.75){kneif=0;ortW=null;hoeher()}
+  else if(f>1.35){kneif=0;if(KR.length<2||ordnung!=='lage')return;const r=cv.getBoundingClientRect(),k=treffer((e.touches[0].clientX+e.touches[1].clientX)/2-r.left,(e.touches[0].clientY+e.touches[1].clientY)/2-r.top);if(k>=0)hinein(k)}},{passive:false});
+cv.addEventListener('pointerup',e=>{const a=finger1;finger1=null;if(finger(e)&&a?.id===e.pointerId&&KR.length>1&&Math.hypot(e.clientX-a.x,e.clientY-a.y)<10&&e.timeStamp-a.t<700)druecken(e)});
+cv.addEventListener('pointercancel',()=>{finger1=null;if(ortW){ortW=null;mal()}});
+cv.addEventListener('pointerdown',e=>{if(!GEBIET||zoom||laedt)return;if(KR.length<2)return nahAb(e);if(finger(e))finger1=e.isPrimary?{id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp}:null;else druecken(e)});
+const druecken=e=>{if(!GEBIET||zoom||laedt)return;const k=treffer(...pos(e)),t=performance.now();if(!finger(e)&&t-tipp<350){tipp=0;return start()}tipp=t;if(lauf!=null){lauf=null;return mal()}
+  dim=null;if(ALLE&&ordnung==='lage'){if(k>=0)hinein(k);else waehle(-1);return} // Deutschland: ins Bundesland fahren
   if(k<0){tipp=0;if(fest>=0)waehle(-1);else hoeher();return} // ins Leere: eine Stufe hinaus
-  if(k>=0&&(ordnung==='lage'||k===fest)){tipp=0;location.hash=ALLE?KR[k].ags:adresse(KR[k].ags);return} // in den Kreis fahren; im Feld mit dem zweiten Klick
-  waehle(k);if(finger(e)){zieht=true;fx=e.clientX;fy=e.clientY;cv.setPointerCapture(e.pointerId)}mal()});let fx=0,fy=0,zuletzt=0;
+  if(k>=0&&(ordnung==='lage'||k===fest))return hinein(k); // in den Kreis fahren; im Feld mit dem zweiten Klick
+  waehle(k);mal()};let zuletzt=0;
 cv.addEventListener('pointermove',e=>{if(KR.length<2)return nahZug(e);{const n=finger(e)?null:pos(e),t=e.timeStamp;if(n&&zeiger&&kam.z===1&&Math.hypot(n[0]-zeiger[0],n[1]-zeiger[1])>EILE*Math.max(1,t-zuletzt))seit=performance.now();zuletzt=t;zeiger=n;if(sperre&&n&&Math.hypot(n[0]-sperre[0],n[1]-sperre[1])>24)sperre=null}const k=treffer(...pos(e));if(!finger(e))cv.style.cursor=k>=0?(ordnung==='lage'||k===fest?'zoom-in':'pointer'):ALLE&&fest<0?'default':'zoom-out';if(finger(e)||sperre)return;if(lauf!=null)return;if(ALLE&&ordnung==='lage')zeigLand(k>=0?landVon[k]:-1);else zeigKreis(k)});
 // Name am Zeiger: erscheint kurz, wenn die Maus ein neues Gebiet berührt, und blendet wieder aus; rechts und unten weicht er zur anderen Seite aus.
 let schildVon='',schildZeit=0;
@@ -365,6 +378,7 @@ cv.addEventListener('pointermove',schild);
 cv.addEventListener('pointerleave',e=>{unter=-1;zeiger=sperre=null;if(!finger(e))ortW=null;clearTimeout(vorab);zeigLand(-1);mal()});
 // Punkte: schweben oder ziehen zeigt eine Dimension, klicken oder tippen hält sie fest; mehrere mischen sich
 dv.addEventListener('pointerdown',e=>{ortW=null;zieht=true;dv.setPointerCapture(e.pointerId);lauf=null;dim=punkt(...pos(e));druck=dim;mal()});
+dv.addEventListener('pointercancel',()=>{druck=dim=null;mal()}); // die Seite rollt
 let druck=null;const klick=i=>{wahl.has(i)?wahl.delete(i):wahl.add(i);neuOrdnen()},neuOrdnen=()=>{if(rang&&fest>=0&&!zoom&&!laedt)ordne();else mal()};
 dv.addEventListener('pointerup',e=>{if(druck!=null&&punkt(...pos(e))===druck){klick(druck);if(finger(e))dim=null}druck=null;mal()});
 $('zahl').onclick=()=>{wahl.clear();dim=null;neuOrdnen()};
