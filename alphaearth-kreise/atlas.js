@@ -3,7 +3,7 @@
 
 // ---- Werte zum Spielen ----
 let KARTE_FARBIG = true;    // Punkt berühren: Karte in der Farbe des Punkts (true) oder grau (false); Taste M wechselt
-const TAKT = 28;            // Millisekunden je Dimension im Durchlauf
+const TAKT = 42;            // Millisekunden je Dimension im Durchlauf
 const WEITE = 3;            // so viele Dimensionen fließen im Durchlauf ineinander; größer = weicher
 const BLENDE = 110;         // Trägheit der Überblendungen, in Millisekunden
 const FOLGEN = 120;         // so träge gehen die Punkte von einem Kreis zum nächsten, in Millisekunden
