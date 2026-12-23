@@ -58,11 +58,13 @@ let unter=-1,fest=-1;                                  // Kreis unter dem Zeiger
 const gew=Array(65).fill(0);gew[64]=1;                 // Gewicht jeder Dimension im Bild; 64 = ganze Karte
 const werte=new Float32Array(64);let grau=0,feinA=0,feinAn=true,ortW=null,rahmen=0,nahtA=0,zeigR=false,haltR=false,schatten=0,ton=KARTE_FARBIG?1:0;
 // Ordnung: 'lage' = Landkarte, 'aehnlich' = Feld. Jeder Kreis hat Mittelpunkt x, y und Vergrößerung f gegenüber der Karte
+// z steht in der Reihenfolge von AlphaEarth, die Punkte sind nach Farbe geordnet (OA in build_area.py): PUNKT[j] ist der Punkt zur Dimension j
+const PUNKT=[50,7,16,29,53,30,43,39,6,56,34,21,52,20,22,44,15,55,23,19,48,25,24,51,11,45,41,4,8,28,61,54,17,35,2,1,0,57,62,31,46,3,33,10,42,47,9,27,13,12,14,60,36,40,26,38,32,49,37,5,18,58,59,63];
 let ordnung='lage',zug=1e9,feld=0,plaetze=[],rang=null,listeVon='';  // zug: Millisekunden seit Umzugsbeginn; feld: 0 = Karte, 1 = Feld
 const ordne=sofort=>{nahtA=0;kamAus();const n=KR.length,[sp,ze]=GEBIET.feld,quer=R.w>R.h*.9,S=quer?sp:ze,Z=quer?ze:sp,b=(R.w-24)/S,h=(R.h-24)/Z;
-  // mit festgehaltenem Kreis: Reihenfolge nach Ähnlichkeit zu ihm, zeilenweise ab links oben; sonst das berechnete Feld
-  rang=ordnung==='aehnlich'&&fest>=0?(d=>{const o=d.map((_,i)=>i).sort((p,q)=>p===fest?-1:q===fest?1:d[p]-d[q]),a=[];o.forEach((k,i)=>a[k]=i);return a})(KR.map(k=>Math.hypot(...k.z.map((v,j)=>v-KR[fest].z[j])))):null;
-  {const s=[ORDNER,rang?fest:-1].join();if(s!==listeVon){listeVon=s;register();passe()}}
+  // mit festgehaltenem Kreis: Reihenfolge nach Ähnlichkeit zu ihm, zeilenweise ab links oben; sind Punkte angeklickt, zählen nur diese. Sonst das berechnete Feld (immer alle 64)
+  rang=ordnung==='aehnlich'&&fest>=0?(d=>{const o=d.map((_,i)=>i).sort((p,q)=>p===fest?-1:q===fest?1:d[p]-d[q]),a=[];o.forEach((k,i)=>a[k]=i);return a})(KR.map(k=>Math.hypot(...k.z.map((v,j)=>!wahl.size||wahl.has(PUNKT[j])?v-KR[fest].z[j]:0)))):null;
+  {const s=rang?[ORDNER,fest,...[...wahl].sort((a,b)=>a-b)].join():ORDNER+',-1';if(s!==listeVon){listeVon=s;register();passe()}}
   plaetze=KR.map((_,i)=>{let c,z;if(rang){c=rang[i]%S;z=Math.floor(rang[i]/S)}else{const q=GEBIET.platz[i];c=q%sp;z=Math.floor(q/sp);if(!quer)[c,z]=[z,c]}return{x:R.x+12+c*b,y:R.y+12+z*h,b,h}});
   KR.forEach((_,i)=>{const [u,v,l,o]=kasten[i],w=wohin[i];Object.assign(woher[i],da[i]);
     if(ordnung==='lage')Object.assign(w,{x:K.x+(u+l/2)*K.s,y:K.y+(v+o/2)*K.s,f:1});
@@ -286,10 +288,10 @@ function bild(t){geplant=false;const dt=Math.min(50,t-letzt);letzt=t;let weiter=
     dg.beginPath();dg.arc(x,y,offen?(.10+.36*Math.sqrt(v))*P.z:P.z*.06,0,7);dg.fill();
     if(p==null&&(dim===i||wahl.has(i))){dg.globalAlpha=wahl.has(i)?1:.55;dg.strokeStyle='#fff';dg.lineWidth=1.5;dg.beginPath();dg.arc(x,y,P.z*.49,0,7);dg.stroke()}}
   g.globalAlpha=1;
-  const l=p!=null?Math.max(0,Math.min(63,Math.floor(p))):dim,s=p==null&&wahl.size?`${aktiv().size} gemischt, zurücksetzen`:l==null?'64 Dimensionen':`${l+1} von 64`,n=(fest>=0?KR[fest]:{name:GEBIET.titel}).name;schild(); // Überschrift nur für das Gebiet oder den gewählten Kreis, der berührte steht am Zeiger
-  const z=[k,ordnung,fest,lg,!!ortW].join();if(z!==gezeigt){gezeigt=z;
-    const kl=landVonKreis(ORDNER);$('sorte').textContent=ortW?`Werte an diesem Ort, Feld von ${Math.round(GEBIET.geo[2]/T/10)*10} Metern`:kl?GEBIETE.deutschland.laender.find(l=>l.ordner===kl).name:KR.length<2?'Bundesland und Stadt zugleich':lg>=0?LA[lg].name:ordnung==='lage'&&k>=0&&k!==fest?KR[k].name:ALLE&&ordnung==='lage'&&k<0?KR.length+' Kreise, zugleich Maßstab: alle Punkte gleich':ALLE&&k>=0&&ordnung==='lage'?LA.find(l=>l.kreise.includes(k)).name:ordnung==='lage'?(k<0?KR.length+(KR.length<3?' kreisfreie Städte':' Kreise und kreisfreie Städte'):'in '+GEBIET.titel):fest<0?(k>=0?KR[k].name:'Ähnliche Kreise liegen beieinander'):k===fest?'Ähnlichste zuerst, Zeile für Zeile':rang&&k>=0?`Platz ${rang[k]+1} von ${KR.length}, ähnlich zu ${kurzname(KR[fest])}`:'';$('flaeche').textContent=(k>=0?KR[k]:lg>=0?LA[lg]:GEBIET).km2.toLocaleString('de-DE')+' km²';for(const b of namen)b.classList.toggle('an',b.dataset.n===(ALLE&&!rang?LA[lg>=0?lg:k>=0?landVon[k]:-1]?.ordner:k>=0?KR[k].ags:ORDNER));weg(-1,fest);$('netz').hidden=ordnung!=='lage'}
-  if($('zahl').textContent!==s)$('zahl').textContent=s;$('zahl').disabled=!wahl.size;$('zahl').style.color=l==null&&!wahl.size?'':'#fff';if($('name').textContent!==n){const h=$('name');h.textContent=n;h.style.fontSize='';if(h.scrollWidth>h.clientWidth)h.style.fontSize=parseFloat(getComputedStyle(h).fontSize)*h.clientWidth/h.scrollWidth*.99+'px'} // lange Namen kleiner statt umbrechen, sonst springt die Spalte
+  const l=p!=null?Math.max(0,Math.min(63,Math.floor(p))):dim,s=p==null&&wahl.size?`${aktiv().size} gewählt ×`:l==null?'64 Dimensionen':`${l+1} von 64`,n=(fest>=0?KR[fest]:{name:GEBIET.titel}).name;schild(); // Überschrift nur für das Gebiet oder den gewählten Kreis, der berührte steht am Zeiger
+  const z=[k,ordnung,fest,lg,!!ortW,[...wahl].join('.')].join();if(z!==gezeigt){gezeigt=z;
+    const kl=landVonKreis(ORDNER);$('sorte').textContent=ortW?`Werte an diesem Ort, Feld von ${Math.round(GEBIET.geo[2]/T/10)*10} Metern`:kl?GEBIETE.deutschland.laender.find(l=>l.ordner===kl).name:KR.length<2?'Bundesland und Stadt zugleich':lg>=0?LA[lg].name:ordnung==='lage'&&k>=0&&k!==fest?KR[k].name:ALLE&&ordnung==='lage'&&k<0?KR.length+' Kreise, zugleich Maßstab: alle Punkte gleich':ALLE&&k>=0&&ordnung==='lage'?LA.find(l=>l.kreise.includes(k)).name:ordnung==='lage'?(k<0?KR.length+(KR.length<3?' kreisfreie Städte':' Kreise und kreisfreie Städte'):'in '+GEBIET.titel):fest<0?(k>=0?KR[k].name:'Ähnliche Kreise liegen beieinander'):k===fest?(wahl.size?`Ähnlichste zuerst, nach ${wahl.size===1?'1 Dimension':wahl.size+' Dimensionen'}`:'Ähnlichste zuerst, Zeile für Zeile'):rang&&k>=0?`Platz ${rang[k]+1} von ${KR.length}, ähnlich zu ${kurzname(KR[fest])}`:'';$('flaeche').textContent=(k>=0?KR[k]:lg>=0?LA[lg]:GEBIET).km2.toLocaleString('de-DE')+' km²';for(const b of namen)b.classList.toggle('an',b.dataset.n===(ALLE&&!rang?LA[lg>=0?lg:k>=0?landVon[k]:-1]?.ordner:k>=0?KR[k].ags:ORDNER));weg(-1,fest);$('netz').hidden=ordnung!=='lage'}
+  if($('zahl').textContent!==s)$('zahl').textContent=s;$('zahl').disabled=!wahl.size;$('zahl').title=wahl.size?'Auswahl aufheben':'';$('zahl').style.color=l==null&&!wahl.size?'':'#fff';if($('name').textContent!==n){const h=$('name');h.textContent=n;h.style.fontSize='';if(h.scrollWidth>h.clientWidth)h.style.fontSize=parseFloat(getComputedStyle(h).fontSize)*h.clientWidth/h.scrollWidth*.99+'px'} // lange Namen kleiner statt umbrechen, sonst springt die Spalte
   if(weiter)mal();if(zoomEnde)setTimeout(ruhe)}
 function mal(){if(GEBIET&&W&&!geplant){geplant=true;requestAnimationFrame(bild)}}
 const start=()=>{dim=ortW=null;unter=-1;waehle(-1);if(!still)lauf=performance.now()+350;mal()};
@@ -310,7 +312,7 @@ const ablesen=()=>{const e=eintrag(ORDNER);if(e.w||!B.bogen)return e.w;const c=d
 const zeigOrt=(x,y)=>{const w=ablesen(),u=((x-kam.x)/kam.z-K.x)/K.s,v=((y-kam.y)/kam.z-K.y)/K.s,a=Math.floor(u*T),b=Math.floor(v*T);ortW=null;if(w&&!zoom&&a>=0&&b>=0&&a<T&&b<T){const o=Array.from({length:64},(_,i)=>w[((i>>3)*T+b)*T*8+(i%8)*T+a]/255);if(o.reduce((p,q)=>p+q)/64>.12)ortW={x:u,y:v,v:o.map(q=>klemm((q-.2)/.75))}}mal()};
 
 function waehle(k){landU=-1;if(k===fest)return mal();fest=k;if(ordnung==='aehnlich')ordne();else mal()}
-const schalte=o=>{if(zoom||laedt)return;if(o===ordnung){if(o==='aehnlich'&&fest>=0)waehle(-1);return}wunsch=o;lauf=null;ordnung=o;unter=-1;if(o==='lage')fest=-1;zeichen();ordne()};
+const schalte=o=>{if(zoom||laedt)return;if(o===ordnung){if(o==='aehnlich'&&fest>=0)waehle(-1);return}wunsch=o;lauf=null;ordnung=o;unter=-1;if(o==='lage')fest=-1;zeichen();if(GEBIET)ordne()};
 // Bis zum ersten Klick rücken die Punkte ab und zu kurz an, damit man den Umschalter nicht übersieht
 const winken=still?0:setInterval(()=>{if(ordnung!=='lage'||zoom||document.hidden)return;const c=$('schalter').classList;c.add('wink');setTimeout(()=>c.remove('wink'),1100)},WINKEN);
 // Einmal von selbst sortieren, wenn niemand etwas tut. Jede Mausbewegung verschiebt es; wer klickt, tippt oder rollt, wird nicht mehr gestört
@@ -355,9 +357,9 @@ cv.addEventListener('pointermove',schild);
 cv.addEventListener('pointerleave',e=>{unter=-1;zeiger=sperre=null;if(!finger(e))ortW=null;clearTimeout(vorab);zeigLand(-1);mal()});
 // Punkte: schweben oder ziehen zeigt eine Dimension, klicken oder tippen hält sie fest; mehrere mischen sich
 dv.addEventListener('pointerdown',e=>{ortW=null;zieht=true;dv.setPointerCapture(e.pointerId);lauf=null;dim=punkt(...pos(e));druck=dim;mal()});
-let druck=null;const klick=i=>{wahl.has(i)?wahl.delete(i):wahl.add(i);mal()};
+let druck=null;const klick=i=>{wahl.has(i)?wahl.delete(i):wahl.add(i);neuOrdnen()},neuOrdnen=()=>{if(rang&&fest>=0&&!zoom&&!laedt)ordne();else mal()};
 dv.addEventListener('pointerup',e=>{if(druck!=null&&punkt(...pos(e))===druck){klick(druck);if(finger(e))dim=null}druck=null;mal()});
-$('zahl').onclick=()=>{wahl.clear();dim=null;mal()};
+$('zahl').onclick=()=>{wahl.clear();dim=null;neuOrdnen()};
 dv.addEventListener('pointermove',e=>{if(finger(e)&&!zieht||lauf!=null)return;dim=punkt(...pos(e));mal()});
 dv.addEventListener('pointerleave',e=>{if(!finger(e)&&!zieht){dim=null;mal()}});
 for(const x of['pointerup','pointercancel'])addEventListener(x,()=>{zieht=false});
