@@ -84,7 +84,7 @@ const setze=n=>{kamAus();feinA=0;ORDNER=n;GEBIET=GEBIETE[n];const e=eintrag(n);B
   pfade=e.pfade??=KR.map(k=>new Path2D(k.pfad));kasten=e.kasten??=KR.map(kiste);nachbar=new Path2D(GEBIET.nachbarn);landVon=[];LA.forEach((l,i)=>l.kreise.forEach(k=>landVon[k]=i));
   const u=(f,p)=>kasten.reduce((a,k)=>Math[f](a,p(k)),f==='min'?9:-9);BREIT=u('max',k=>k[0]+k[2])-u('min',k=>k[0]);HOCH=u('max',k=>k[1]+k[3])-u('min',k=>k[1]); // Umriss, damit die Karte den Rahmen füllt
   const o=()=>KR.map(()=>({x:0,y:0,f:1}));da=o();woher=o();wohin=o();an=KR.map(()=>0);spaet=KR.map(()=>0);sicht=KR.map(()=>1);kurz_.clear();gezeigt=null;unter=landU=fest=-1;dim=null;rang=null;listeVon=n+',-1';
-  ortW=null;document.title='d-atlas-sortiert: '+GEBIET.titel;$('schalter').classList.toggle('aus',KR.length<3);zeichen();$('naeher').hidden=!WEITER||KR.length>1;griffe.clear();register();
+  ortW=null;document.title='alphaearth-kreise: '+GEBIET.titel;$('schalter').classList.toggle('aus',KR.length<3);zeichen();$('naeher').hidden=!WEITER||KR.length>1;griffe.clear();register();
   for(const x in BL)if(x!==n&&x!=='deutschland'&&x!==landVonKreis(n)){for(const t of Object.values(BL[x].tex))GL.frei(t);for(const i of Object.values(BL[x].B))i.close();BL[x].B={};BL[x].w=null;BL[x].tex={};BL[x].lauf={}}}; // Bilder anderer Länder freigeben
 
 // Geografische Koordinaten nach UTM 32 (Transversale Mercator, GRS80), dann auf den Bildschirm
@@ -379,7 +379,7 @@ addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const t=
   if(t==='s'){const q=cv.width/W,c=document.createElement('canvas'),x=c.getContext('2d'),b=Math.max(DW,300);c.width=(b+W+60)*q;c.height=(H+40)*q;x.scale(q,q);x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);
     x.fillStyle='#fff';x.fillRect(20,20,b,4);x.font='500 34px Inter,sans-serif';x.fillText($('name').textContent,20,64,b);x.drawImage(dv,20,90,DW,DH);bild(performance.now());if(gpu())x.drawImage($('u'),b+40,20,W,H);x.drawImage(cv,b+40,20,W,H);
     x.fillStyle='#8a8a8a';x.font='10px Inter,sans-serif';['The AlphaEarth Foundations Satellite Embedding dataset is','produced by Google and Google DeepMind (CC BY 4.0, 2025, bearbeitet).','Grenzen und Ortsnamen: © BKG (2026) dl-de/by-2-0, bearbeitet.'].forEach((l,i)=>x.fillText(l,20,H-10+i*14,b));
-    c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`d-atlas-sortiert-atlas-${ORDNER}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)})}});
+    c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`alphaearth-kreise-${ORDNER}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)})}});
 // Knopf für Rahmen, Koordinaten, Maßstab und Städte: Maus schwebt darüber, Finger oder Tastatur schalten um
 {const b=$('netz'),z=(a,c)=>{zeigR=a;haltR=c;b.setAttribute('aria-pressed',a||c);mal()};b.onpointerenter=e=>{if(!finger(e))z(true,haltR)};b.onpointerleave=e=>{if(!finger(e))z(false,haltR)};b.onclick=()=>z(zeigR,!haltR)}
 addEventListener('hashchange',geh);
