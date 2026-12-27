@@ -166,6 +166,24 @@ ${M.s.map((v,i)=>`    <SpectralData wavelength="${WLS[i].toFixed(1)}">${(v/m).to
   </SpectralDistribution>
 </IESTM2714>
 `};
+// Load a spectrum: TM-27 (.spdx) or a table with wavelength and power per line. Returns [[nm, power], ...] or throws a message for the reader
+const NOT_LIGHT=/reflect|transmi|absorp|r-value|t-value/i;
+function readXML(t){const d=new DOMParser().parseFromString(t,'application/xml');if(d.querySelector('parsererror'))throw'This file is damaged: its XML cannot be read.';const all=n=>[...d.getElementsByTagNameNS('*',n)],q=all('SpectralQuantity')[0]?.textContent.trim()||'';if(NOT_LIGHT.test(q))throw`This file describes a material (${q}), not a light.`;return all('SpectralData').map(e=>[parseFloat(e.getAttribute('wavelength')),parseFloat(e.textContent)])}
+function readTable(t){const num=v=>/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(v)?+v:NaN,rows=t.split(/\r\n|\n|\r/).map(l=>{l=l.replace(/"/g,'').trim();const c=/[;\t]/.test(l)?l.split(/\s*[;\t]\s*/).map(v=>v.replace(',','.')):/^\d+,\d+\s+[-+\d]/.test(l)?l.split(/\s+/).map(v=>v.replace(',','.')):l.includes(',')?l.split(/\s*,\s*/):l.split(/\s+/);return c.map(num)});
+ // the longest block of lines whose wavelengths only rise, or only fall; headers and notes drop out
+ let best=[];for(const sign of[1,-1]){let run=[];for(const p of rows){if(!(isFinite(p[0])&&isFinite(p[1]))){if(run.length>2){if(run.length>best.length)best=run;run=[]}continue}if(run.length&&sign*(p[0]-run.at(-1)[0])<=0)run=[];run.push(p);if(run.length>best.length)best=run}}
+ // a running number in front of the wavelengths is skipped
+ const inner=best.length>4&&best[0][0]<=1&&best.every((p,i)=>isFinite(p[2])&&(!i||p[1]>best[i-1][1]&&p[0]-best[i-1][0]===1))&&best[0][1]>=100&&best.at(-1)[1]<=3000;return best.map(p=>inner?p.slice(1):p)}
+function toBars(p){const more=p.length&&p.every(q=>isFinite(q[2]));p=p.filter(([w,v])=>isFinite(w)&&isFinite(v)).sort((a,b)=>a[0]-b[0]);if(p.length&&p.at(-1)[0]<10)p=p.map(([w,v])=>[w*1000,v]); // micrometres
+ if(p.filter(([w])=>w>=380&&w<=780).length<5)throw'No spectrum found. The file needs one wavelength in nm and one value per line, or the .spdx format.';
+ p=p.map(([w,v])=>[w,Math.max(0,v)]);const lo=p[0][0],hi=p.at(-1)[0],steps=p.slice(1).map((q,i)=>q[0]-p[i][0]).sort((a,b)=>a-b),fine=steps[steps.length>>1]<4.5;
+ const at=x=>{if(x<lo||x>hi)return 0;const j=Math.max(1,p.findIndex(q=>q[0]>=x)),[a,b]=[p[j-1],p[j]];return b[0]===a[0]?b[1]:a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])};
+ // finer than the bars: mean over the 5 nm of each bar, so narrow lines keep their energy
+ const s=WLS.map(w=>{if(!fine||w<lo||w>hi)return at(w);let t=0,n=0;for(let k=0;k<50;k++){const x=w-2.45+k*.1;if(x>=lo&&x<=hi){t+=at(x);n++}}return n?t/n:at(w)});if(!(Math.max(...s)>0))throw'This file holds no light between 380 and 780 nm.';return{s,lo,hi,more}}
+async function loadFile(f){if(!f)return;try{if(f.size>5e6)throw'This file is too large for a spectrum.';const b=new Uint8Array(await f.arrayBuffer()),t=new TextDecoder(b[0]===255&&b[1]===254?'utf-16le':b[0]===254&&b[1]===255?'utf-16be':'utf-8').decode(b),{s,lo,hi,more}=toBars(t.trimStart()[0]==='<'?readXML(t):readTable(t));
+ keep();S.base=norm(s);own();mode='';const n=f.name.length>40?f.name.slice(0,37)+'…':f.name;say(`Loaded ${n}.${lo>380||hi<780?` It covers ${Math.round(Math.max(lo,380))} to ${Math.round(Math.min(hi,780))} nm, the rest counts as dark.`:''}${more?' Only the first column of values is used.':''}`)}catch(e){say(typeof e==='string'?e:'This file cannot be read.')}ask()}
+$('load').onclick=()=>$('file').click();$('file').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''};
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();loadFile(e.dataTransfer.files[0])});
 $('export').onclick=()=>{if(M.dark)return;const n=fileName().replace('.csv','.spdx');save(new Blob([spdx()],{type:'application/xml'}),n);say(`Saved as ${n}. `);const b=document.createElement('button');b.innerHTML='<u>Save as CSV table</u>';b.onclick=()=>{save(new Blob([table()],{type:'text/csv'}),fileName());say(`Saved as ${fileName()}.`)};$('say').append(b)};
 
 // The sample charts as an image, for saving
