@@ -1,0 +1,36 @@
+SPECTRAL IMAGES
+fruit.js: Ennis, R., Schiller, F., Toscani, M., Gegenfurtner, K. (2018): Hyperspectral database of fruits and vegetables (v1.1). https://doi.org/10.5281/zenodo.2611806
+Article: Journal of the Optical Society of America A 35(4), B256-B266.
+Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Modified: ten items chosen, cut out and rearranged, the photographers' lamp removed (estimated from the white background), reduced to brightness and seven spectral components, compressed.
+
+painting.js: Wiersma, R. (2025): Hyperspectral Oil Paint and Painting Dataset. https://doi.org/10.17605/OSF.IO/PGN28, https://github.com/rubenwiersma/painting_tools
+Painting: copy after Johannes Vermeer, Girl with a Pearl Earring, by Charlotte Caspers. Captured by Ruben Wiersma and Matthias Alfeld (TU Delft).
+Licence: CC BY-NC-SA 4.0 (non-commercial), https://creativecommons.org/licenses/by-nc-sa/4.0/
+Modified: cropped, brightness rescaled, reduced to brightness and seven spectral components, compressed. painting.js, and pictures saved from it, are shared under the same licence, CC BY-NC-SA 4.0.
+
+SPECTRAL DATA (data.js)
+International Commission on Illumination (CIE), Vienna:
+CIE 1931 2 degree observer: https://doi.org/10.25039/CIE.DS.xvudnb9b
+14 test samples for colour rendering, CIE 13.3-1995: https://doi.org/10.25039/CIE.DS.wuiuu9cz
+99 test samples for the colour fidelity index, CIE 224:2017
+CIE 1964 10 degree observer, daylight components, D65, LED-B2, LED-B3, LED-V2 and the fluorescent lamp FL4, CIE 015:2018 (taken from colour-science 0.4.4 and 0.4.7)
+Licence: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+Modified: sampled in 5 nm steps from 380 to 780 nm, rounded, lamps rescaled. data.js is shared under the same licence, CC BY-SA 4.0.
+
+FONT (fonts/)
+Inter, Copyright (c) 2016 The Inter Project Authors, SIL Open Font License 1.1, see fonts/OFL.txt
+
+DATA TAKEN FROM colour-science 0.4.4 and 0.4.7 (https://www.colour-science.org/), BSD-3-Clause:
+
+Copyright 2013 Colour Developers
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS “AS IS” AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE
