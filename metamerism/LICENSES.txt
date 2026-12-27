@@ -1,0 +1,22 @@
+SPECTRAL DATA (data.js)
+CIE 1964 10 degree observer, daylight D65, LED-RGB1 and LED-BH1: CIE 015:2018, International Commission on Illumination (CIE), Vienna.
+LED lamps: https://doi.org/10.25039/CIE.DS.vgssnyfg
+Licence: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+Modified: sampled in 5 nm steps from 380 to 780 nm, rounded, lamps rescaled. Illuminant A (light bulb) is calculated from the CIE formula. The eight paint curves are calculated, limited by samples from CIE 224:2017. data.js is shared under the same licence, CC BY-SA 4.0.
+
+FONT (fonts/)
+Inter, Copyright (c) 2016 The Inter Project Authors, SIL Open Font License 1.1, see fonts/OFL.txt
+
+DATA TAKEN FROM colour-science 0.4.7 (https://www.colour-science.org/), BSD-3-Clause:
+
+Copyright 2013 Colour Developers
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS “AS IS” AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE
