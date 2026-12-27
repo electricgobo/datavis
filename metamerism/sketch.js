@@ -11,7 +11,7 @@ const SLICE=.17;   // autorun: seconds per slice of light. 0 = no slices, only t
 const WALL=3.2;    // seconds the whole wall stays lit after a lamp button
 const CURVE=.5;    // height of the lamp's curve behind the bars. 1 = same scale as the bars
 const BARS=.12;    // how gently the bars under the pointer change, in seconds. 0 = jump
-const WIGGLE=2;    // small wiggle of an animal when it is found, in degrees. 0 = none
+const WIGGLE=3;    // wiggle of an animal each time the lamp finds it, in degrees. 0 = none
 const BLEND=140;   // fade between slices, in milliseconds. 0 = hard switch
 
 /*CORE*/
@@ -86,7 +86,8 @@ wurf=[...Array(24)].map(()=>{const w=Object.fromEntries(ALLE.map(l=>[l,z()]));w[
 // Ein Tier zeichnen: ins Wandbild und in die Karte der Anstriche
 function motiv(l,dreh){const o=lage[l];for(const[e,f]of[[bild[l],pal[l]],...(dreh===undefined?[[karte[l],{0:'#000',r:'#fff'}]]:[])]){const x=e.getContext('2d',{willReadFrequently:e===karte[l]});x.setTransform(1,0,0,1,0,0);x.fillStyle=f[0];x.fillRect(0,0,e.width,e.height);x.setTransform(o.sx*o.m*q,0,0,o.m*q,o.x*q,o.y*q);if(dreh){const[a,b,u,v]=KASTEN[l];x.translate((a+u)/2,(b+v)/2);x.rotate(dreh);x.translate(-(a+u)/2,-(b+v)/2)}TIER[l](x,f)}}
 // Gefunden: das Tier wackelt kurz und steht dann wieder genau wie gezeichnet
-function wackeln(l){if(still||WIGGLE<=0)return;const t0=performance.now(),f=()=>{const k=Math.min(1,(performance.now()-t0)/600);motiv(l,k<1?WIGGLE*Math.PI/180*Math.sin(k*2*TAU)*(1-k)**2*1.4:0);zeichne();if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+let wackelt='';
+function wackeln(l){if(still||WIGGLE<=0||wackelt===l)return;wackelt=l;const t0=performance.now(),f=()=>{const k=Math.min(1,(performance.now()-t0)/700);motiv(l,k<1?WIGGLE*Math.PI/180*Math.sin(k*2*TAU)*(1-k)**1.5*1.25:0);zeichne();if(k<1)requestAnimationFrame(f);else if(wackelt===l)wackelt=''};requestAnimationFrame(f)}
 function bauen(){const r=c.getBoundingClientRect();if(!r.width||!r.height)return;q=Math.min(2.5,devicePixelRatio||1);W=r.width;H=r.height;c.width=W*q;c.height=H*q;if(!wurf)wuerfeln();
 lage=Object.fromEntries(ALLE.map(l=>[l,platz(l,wurf[l])]));
 const neu=()=>{const e=document.createElement('canvas');e.width=c.width;e.height=c.height;return e};bild[TAG]=neu();{const x=bild[TAG].getContext('2d');x.fillStyle=pal[TAG][0];x.fillRect(0,0,c.width,c.height)}
@@ -167,7 +168,11 @@ addEventListener('keydown',e=>{if(e.key==='Escape')mischen()});
 function anteil(l){const k=karte[l];if(!k)return 0;const x=Math.min(k.width-1,Math.floor(S.x*k.width)),y=Math.min(k.height-1,Math.floor(S.y*k.height));return k.getContext('2d').getImageData(x,y,1,1).data[0]/255}
 let ziel={};const NX=30,NY=20;
 function ziele(){for(const l of ALLE){const k=karte[l],d=k.getContext('2d').getImageData(0,0,k.width,k.height).data;ziel[l]=[];for(let j=0;j<NY;j++)for(let i=0;i<NX;i++)if(d[4*(Math.floor((j+.5)/NY*k.height)*k.width+Math.floor((i+.5)/NX*k.width))]>127)ziel[l].push([(i+.5)/NX,(j+.5)/NY])}}
-function merke(){const l=S.l;if(!S.beruehrt||l===TAG||S.gesehen.includes(l)||!ziel[l])return;const z=zellen[l]??=new Set(),r=R0();ziel[l].forEach(([x,y],i)=>{if(S.voll||Math.hypot((x-S.x)*W,(y-S.y)*H)<r)z.add(i)});if(z.size>=ziel[l].length*.45){S.gesehen.push(l);if(S.gesehen.length===3)S.schluss=true;text();wackeln(l)}}
+// Jedes Mal, wenn der Lichtkreis ein Tier wiederfindet, wackelt es: drin merkt sich, welches gerade im Licht ist
+let drin='';
+function merke(){const l=S.l;if(!S.beruehrt||l===TAG||!ziel[l]?.length)return;
+if(S.gesehen.includes(l)){const r=R0(),n=S.voll?1:ziel[l].filter(([x,y])=>Math.hypot((x-S.x)*W,(y-S.y)*H)<r).length/ziel[l].length;if(n<.75)drin='';else if(n>.85&&drin!==l){drin=l;wackeln(l)}return}
+const z=zellen[l]??=new Set(),r=R0();ziel[l].forEach(([x,y],i)=>{if(S.voll||Math.hypot((x-S.x)*W,(y-S.y)*H)<r)z.add(i)});if(z.size>=ziel[l].length*.45){S.gesehen.push(l);if(S.gesehen.length===3)S.schluss=true;drin=l;text();wackeln(l)}}
 const TIPP=matchMedia('(pointer:coarse)').matches?'tap':'click';
 const NAME={[RGB]:'A tiger',[LED]:'An octopus',[BIRNE]:'A bird'},klein0=l=>NAME[l][0].toLowerCase()+NAME[l].slice(1);
 // Einmal gebaut, danach nur umgeschaltet: sonst geht ein Tippen verloren, wenn der Text gerade wechselt
@@ -213,7 +218,7 @@ const LICHTNAME={[TAG]:'daylight',[RGB]:'the RGB LED',[LED]:'the white LED',[BIR
 function weite(ziel){cancelAnimationFrame(lauf);if(still){rad=ziel;return zeichne()}const s=rad||R0(),t0=performance.now(),f=t=>{const k=Math.min(1,(t-t0)/700),e=1-(1-k)**3;rad=s+(ziel-s)*e;zeichne();if(k<1)lauf=requestAnimationFrame(f)};lauf=requestAnimationFrame(f)}
 // Kurz die ganze Wand zeigen, dann wieder nur die Lampe
 let kleinT=0;function gleichKlein(ms){clearTimeout(kleinT);kleinT=setTimeout(()=>{if(!S.voll||S.l===TAG||misch)return;S.voll=false;if(wahl>=0)rad=0;else licht(false)},ms)}
-function licht(on){S.voll=on;weite(on?Math.hypot(W,H)*1.7:R0());if(on)merke();text()}
+function licht(on){S.voll=on;weite(on?Math.hypot(W,H)*1.7:R0());merke();text()}
 // Die Lampe hat Gewicht: sie gleitet dem Zeiger nach, statt an ihm zu kleben
 let soll=null,folgt=false,folgtT=0;
 function folgen(x,y){x=Math.min(1,Math.max(0,x));y=Math.min(1,Math.max(0,y));if(still||DRAG<=0){S.x=x;S.y=y;return}soll={x,y};if(!folgt){folgt=true;folgtT=performance.now();requestAnimationFrame(gleiten)}}
@@ -221,7 +226,7 @@ function gleiten(t){const k=1-Math.exp(-Math.min(.05,Math.max(0,(t-folgtT)/1000)
 if(wahl<0&&!misch){if(!S.voll)merke();zeichne()}if(da)folgt=false;else requestAnimationFrame(gleiten)}
 function hin(e){if(misch)return;if(wahl>=0)return;const r=c.getBoundingClientRect(),f=e.pointerType==='touch'?64:0;folgen((e.clientX-r.left)/r.width,(e.clientY-r.top-f)/r.height);if(!S.beruehrt){S.beruehrt=true;text()}if(!S.voll)merke();if(S.l===TAG)text();zeichne()}
 // Klick geht zur nächsten Lampe, der Lichtkreis bleibt (die Lampenknöpfe zeigen kurz die ganze Wand). Zuletzt Tageslicht, das die ganze Wand beleuchtet. Ziehen bewegt die Lampe
-function lampe(l,ganz=true){blende();S.gewechselt=true;S.schluss=false;S.l=l;if(l!==TAG)S.led=l;S.beruehrt=true;misch=null;wahl=fest=-1;wiegen();clearTimeout(kleinT);licht(ganz);if(ganz&&l!==TAG)gleichKlein(WALL*1000)}
+function lampe(l,ganz=true){blende();drin='';S.gewechselt=true;S.schluss=false;S.l=l;if(l!==TAG)S.led=l;S.beruehrt=true;misch=null;wahl=fest=-1;wiegen();clearTimeout(kleinT);licht(ganz);if(ganz&&l!==TAG)gleichKlein(WALL*1000)}
 function schalten(){if(misch)return;const reihe=[...ALLE,TAG];const l=reihe[(reihe.indexOf(S.l)+1)%reihe.length];lampe(l,l===TAG)}
 let griff=null;
 $('wand').addEventListener('pointerdown',e=>{if(e.button>0)return;$('wand').setPointerCapture(e.pointerId);griff={x:e.clientX,y:e.clientY,t:performance.now(),zug:false}});
