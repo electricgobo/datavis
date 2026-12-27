@@ -1,7 +1,8 @@
 // Values to play with
 const HELL=2.05;   // brightness of the lit wall
-const LAMPE=.33;   // lamp radius, as a share of the shorter side
-const VOGEL=.54;   // size of the bird, compared with the other two
+const LAMPE=.36;   // lamp radius, as a share of the shorter side
+const FIT=.92;     // size of the animals in the lamp's spot. 1 = the biggest ones just touch its edge
+const VOGEL=.62;   // size of the bird, compared with the other two
 const RAND=16;     // free space around each animal, in pixels
 const DRAG=.09;    // how far the lamp lags behind the pointer, in seconds. 0 = no drag
 const ROAM=18;     // autorun until someone steps in: seconds for the lamp to cross the wall and back. 0 = no autorun
@@ -76,10 +77,10 @@ const c=$('c'),g=c.getContext('2d');let lage=null,bild={},karte={},W=0,H=0,q=1;
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let S={l:RGB,led:RGB,x:.7,y:.6,voll:false,beruehrt:false,gesehen:[]},rad=0,zellen={},lauf=0;
 // Kasten je Tier [links, oben, rechts, unten] in Zeichenmaßen. Bei jedem Start neue Stelle, Größe und Blickrichtung, immer ganz sichtbar
-const KASTEN={[LED]:[-24,-10,423,375],[RGB]:[25,50,434,358],[BIRNE]:[-117,-111,201,142]},TIER={[LED]:krake,[RGB]:tiger,[BIRNE]:vogel};let wurf=null;
-const platz=(l,z)=>{const[a,b,u,v]=KASTEN[l],m=z.s*Math.min((W-2*RAND)/(u-a),(H-2*RAND)/(v-b)),bw=(u-a)*m,bh=(v-b)*m,li=RAND+z.u*(W-2*RAND-bw),ob=RAND+z.v*(H-2*RAND-bh);return{m,sx:z.f?-1:1,x:z.f?li+u*m:li-a*m,y:ob-b*m,li,ob,bw,bh}};
+const KASTEN={[LED]:[-24,-10,423,375],[RGB]:[25,50,434,358],[BIRNE]:[-117,-111,201,142]},TIER={[LED]:krake,[RGB]:tiger,[BIRNE]:vogel},KREIS={[LED]:237,[RGB]:236,[BIRNE]:166};let wurf=null; // KREIS: Radius des kleinsten Kreises um jedes Tier, damit es in den Lichtkreis passt
+const platz=(l,z)=>{const[a,b,u,v]=KASTEN[l],m=Math.min(z.s*FIT*R0()/KREIS[l],(W-2*RAND)/(u-a),(H-2*RAND)/(v-b)),bw=(u-a)*m,bh=(v-b)*m,li=RAND+z.u*(W-2*RAND-bw),ob=RAND+z.v*(H-2*RAND-bh);return{m,sx:z.f?-1:1,x:z.f?li+u*m:li-a*m,y:ob-b*m,li,ob,bw,bh}};
 const punkt=(l,px,py)=>{const o=lage[l];return[(o.x+o.sx*px*o.m)/W,(o.y+py*o.m)/H]};
-function wuerfeln(){const z=()=>({u:Math.random(),v:Math.random(),s:.64+.3*Math.random(),f:Math.random()<.5}),paar=(a,b)=>Math.max(0,Math.min(a.li+a.bw,b.li+b.bw)-Math.max(a.li,b.li))*Math.max(0,Math.min(a.ob+a.bh,b.ob+b.bh)-Math.max(a.ob,b.ob));
+function wuerfeln(){const z=()=>({u:Math.random(),v:Math.random(),s:.84+.16*Math.random(),f:Math.random()<.5}),paar=(a,b)=>Math.max(0,Math.min(a.li+a.bw,b.li+b.bw)-Math.max(a.li,b.li))*Math.max(0,Math.min(a.ob+a.bh,b.ob+b.bh)-Math.max(a.ob,b.ob));
 const eng=w=>{const[a,b,c]=ALLE.map(l=>platz(l,w[l]));return paar(a,b)+paar(a,c)+paar(b,c)};
 wurf=[...Array(24)].map(()=>{const w=Object.fromEntries(ALLE.map(l=>[l,z()]));w[BIRNE].s*=VOGEL;return[eng(w),w]}).sort((a,b)=>a[0]-b[0])[Math.floor(Math.random()*3)][1]}
 // Ein Tier zeichnen: ins Wandbild und in die Karte der Anstriche
@@ -92,7 +93,7 @@ const neu=()=>{const e=document.createElement('canvas');e.width=c.width;e.height
 for(const l of ALLE){bild[l]=neu();karte[l]=neu();motiv(l)}if(!S.beruehrt)ort();ziele();masken();raster();zeichne();fach(true)}
 // Ruhelage: Augen und Streifen des Tigers. Von dort wandert die Lampe über die ganze Wand, bis jemand eingreift
 let reise=0,reiseT=0;
-const ort=()=>{const[a,b]=punkt(RGB,240,200);if(still||ROAM<=0){S.x=a;S.y=b;return}const w=reise/ROAM*TAU,k=Math.min(1,reise/4),e=k*k*(3-2*k);S.x=a+(.5+.34*Math.cos(w)-a)*e;S.y=b+(.5+.26*Math.sin(w*1.62+.6)-b)*e};
+const ort=()=>{const[a,b]=punkt(RGB,237,239);if(still||ROAM<=0){S.x=a;S.y=b;return}const w=reise/ROAM*TAU,k=Math.min(1,reise/4),e=k*k*(3-2*k);S.x=a+(.5+.34*Math.cos(w)-a)*e;S.y=b+(.5+.26*Math.sin(w*1.62+.6)-b)*e};
 // Selbstlauf als kleine Geschichte, bis jemand eingreift:
 // 0 Lampe sucht, 1 bis 3 dieselbe Wand unter jeder Lampe, 4 Tageslicht und die Pointe, 5 Scheiben, 6 wieder gemischt
 let phase=0,pt=0,runde=0;
