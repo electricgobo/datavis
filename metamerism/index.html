@@ -40,7 +40,7 @@ td{white-space:nowrap}@media(max-width:480px){th,td{padding-right:6px}}
 #kurven{position:relative;touch-action:pan-y;cursor:ew-resize;margin-top:4px}#kurven .art{margin:0;padding:10px 0 2px;font-size:14px;color:var(--text)}.kurve{display:grid;grid-template-columns:1fr auto;font-size:14px;padding-top:6px;color:var(--intro)}.kurve output{font-variant-numeric:tabular-nums}.kurve svg{grid-column:1/-1;display:block;width:100%;height:44px;border-bottom:1px solid var(--still);overflow:visible}.fl{fill:#f2f2f2;opacity:.1}.li{fill:none;stroke:#eee;stroke-width:1.5;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 #faden{position:absolute;top:0;bottom:0;width:1px;background:#f2f2f2;opacity:.6;pointer-events:none}#kurven:focus-visible{outline:2px solid #f2f2f2;outline-offset:4px}#nm{color:var(--weiss);font-weight:500}.achse{margin-bottom:16px}h3{font-size:16px;line-height:1.45;font-weight:500;color:var(--intro);margin:18px 0 6px}details h3:first-of-type{margin-top:4px}
 /* Breite Fenster: Texte nebeneinander statt einer schmalen Spalte links */
-@media(min-width:680px){main{max-width:none;display:grid;grid-template-columns:repeat(3,1fr);column-gap:24px}main>details,main>footer{grid-column:1/-1}.drei{display:grid;grid-template-columns:repeat(3,1fr);gap:0 24px}.drei h3{margin-top:4px}dl.breit{columns:3;column-gap:24px}dt{break-after:avoid}dd{break-inside:avoid}.fach{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:0 24px;align-items:start}.fach h3:first-child{margin-top:4px}}
+@media(min-width:680px){main{max-width:none;display:grid;grid-template-columns:repeat(3,1fr);column-gap:24px}main>details,main>footer{grid-column:1/-1}.drei{display:grid;grid-template-columns:repeat(3,1fr);gap:0 24px}.drei h3{margin-top:4px}dl.breit{columns:3;column-gap:24px}dt{break-after:avoid}dd{break-inside:avoid}}
 footer{border-top:1px solid var(--linie);padding:10px 0 32px;font-size:14px;color:var(--still)}
 /* Ruhige Fassung, grob nach den Beispielen von Observable Plot (gewählt von Axel) */
 body{font-size:14px;line-height:1.5}
@@ -62,7 +62,7 @@ footer{font-size:12px;padding-top:24px}
 @media(max-width:640px){#satz{min-height:3em;font-size:14px;align-items:flex-start}}
 @media(max-width:480px){#lampen{display:flex;flex-wrap:nowrap;gap:4px}#lampen button{min-height:44px;flex:1 1 auto;padding:0 5px;white-space:nowrap}}
 /* Andere Fenstergrößen */
-section{padding:20px 0 4px}main>details:first-of-type{margin-top:8px}.fach>*{min-width:0}
+section{padding:20px 0 4px}main>details:first-of-type{margin-top:8px}
 #lupe{width:clamp(min(364px,68%),24vw,620px)}#lupe svg{height:clamp(128px,15vh,210px)}
 footer,.felder,.skala{font-size:12px}
 @media(pointer:coarse){#lampen button{min-height:44px}}
@@ -70,6 +70,13 @@ footer,.felder,.skala{font-size:12px}
 /* Telefon quer: alles auf einen Blick, Überschrift in einer Zeile */
 @media(max-height:520px) and (min-width:560px){#spiel{height:100svh;min-height:330px}#kopf{display:flex;gap:10px;padding:10px 20px 8px}#wand{min-height:150px}#lampen{margin:8px 0 6px}#satz{margin:0 0 4px;min-height:0;font-size:14px}#lupe{width:300px;padding:8px 0}#lupe svg{height:84px}#lupe i{top:8px;bottom:4px}}
 #neu{background:none;border:0;padding:0;min-height:0;line-height:inherit;font:inherit;font-size:14px;color:var(--weiss);cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#8a8a8a}#neu[hidden]{display:none}.skala{justify-content:flex-start;align-items:baseline;gap:20px}.achse{justify-content:space-between}table{font-size:12px}
+/* Experten: jedes Thema über die volle Breite. Text in Spalten, Tabelle und Kurven zwei Drittel breit mit der Erklärung daneben */
+.spalten{columns:3 270px;column-gap:24px}.spalten p,.spalten .tab,.paare{break-inside:avoid}.formel{white-space:nowrap}#experten .breit dd{margin-bottom:12px}.spalten .tab{margin-top:2px}
+.paare{display:grid;grid-template-columns:auto 1fr;gap:3px 14px}.paare dd{margin:0}
+#experten>h3{margin:30px 0 8px}#experten>summary+h3{margin-top:6px}
+.neben h3{margin-top:20px}#werte .null{font-weight:400;color:var(--still)}
+@media(max-width:480px){#werte span{display:block}#werte th,#werte td{padding-right:4px}}
+@media(min-width:820px){.neben{display:grid;grid-template-columns:repeat(3,1fr);gap:0 24px;align-items:start}.neben>:first-child{grid-column:span 2}#werte td{word-spacing:.3em}#werte td b{word-spacing:0}}
 #fuss{display:flex;justify-content:space-between;align-items:center;margin-top:12px}#fuss a{min-height:44px;display:inline-flex;align-items:center;font-size:14px;color:var(--text)}#copyright{font-size:11px}
 </style></head><body>
 <div id="spiel"><header id="kopf"><h1>Someone is in the wall</h1><p id="intro">A painting that is invisible in daylight.</p></header><div id="wand"><canvas id="c" tabindex="0" role="img" aria-label="A plain wall with hidden pictures. Move a lamp across it with your pointer or the arrow keys, press Enter for the next lamp."></canvas><div id="lupe" tabindex="0" role="slider" aria-label="Light coming back from one point of the wall. Choose a wavelength to see the wall in it, Enter mixes all light again." aria-valuemin="400" aria-valuemax="670" aria-valuenow="400"></div></div>
@@ -102,39 +109,39 @@ footer,.felder,.skala{font-size:12px}
 <dt>Simplified</dt><dd>A screen cannot show a light spectrum, so the colours are an approximation. Each slice covers 10 nm. Its tint stands for the wavelength, its brightness is lamp light times reflectance, on one common scale for all 28. That scale is set anew for each lamp.</dd></dl>
 </details>
 <details id="experten"><summary>Experts: the maths, colour rendering and planning</summary>
-<div class="fach"><div>
 <h3>Three sums per lamp</h3>
-<p>A paint with reflectance R(λ) under a lamp S(λ) gives X = k Σ S(λ) R(λ) x̄(λ), and likewise Y and Z. The factor k sets Y = 1 for a perfect white. All sums run from 380 to 780 nm in 5 nm steps, with the CIE 10° colour matching functions.</p>
+<div class="spalten"><p>A paint with reflectance R(λ) under a lamp S(λ) gives <span class="formel">X = k Σ S(λ) R(λ) x̄(λ)</span>, and likewise Y and Z. The factor k sets Y = 1 for a perfect white. All sums run from 380 to 780 nm in 5 nm steps, with the CIE 10° colour matching functions.</p>
 <p>The wall uses eight paints: plain wall, one for each animal, and one for every way they can overlap. They are tied together like this:</p>
-<dl><dt>D65</dt><dd>All eight have the same XYZ.</dd><dt>LED-RGB1</dt><dd>XYZ depends only on whether the tiger is there.</dd><dt>LED-BH1</dt><dd>XYZ depends only on whether the octopus is there.</dd><dt>Illuminant A</dt><dd>XYZ depends only on whether the bird is there.</dd></dl>
+<dl class="paare"><dt>D65</dt><dd>All eight have the same XYZ.</dd><dt>LED-RGB1</dt><dd>XYZ depends only on whether the tiger is there.</dd><dt>LED-BH1</dt><dd>XYZ depends only on whether the octopus is there.</dd><dt>Illuminant A</dt><dd>XYZ depends only on whether the bird is there.</dd></dl>
 <p>So the difference between octopus and wall is a metameric black under D65, LED-RGB1 and A: a spectrum that is not zero, but whose three sums are. Under LED-BH1 it is no longer one. For the tiger and the bird, the lamps swap roles.</p>
 <p>Four illuminants with three sums each make twelve linear equations for 81 samples of R. They are independent, which leaves 69 free dimensions. The paints were found by linear optimisation: as much contrast as possible, reflectance between 2 and 95 %, a slope of at most 1.8 percentage points per nanometre, and only small differences for the 2° observer and under D50.</p>
+</div>
 <h3>Is this about Ra?</h3>
-<p>Only indirectly. Ra, the general colour rendering index (CIE 13.3), and metamerism both follow from the lamp’s spectrum, but they answer different questions. Ra asks how far a lamp shifts the colours of eight fixed test samples, compared with a reference light of the same colour temperature. Metamerism asks whether two given materials still match each other when the light changes.</p>
-<div class="tab"><table><thead><tr><th scope="col">Light</th><th scope="col">Ra</th><th scope="col">R9, strong red</th><th scope="col">Rf</th><th scope="col">Shows</th></tr></thead><tbody><tr><th scope="row">D65</th><td>100</td><td>100</td><td>100</td><td>nothing</td></tr><tr><th scope="row">A</th><td>100</td><td>100</td><td>100</td><td>bird</td></tr><tr><th scope="row">LED-BH1</th><td>92</td><td>73</td><td>85</td><td>octopus</td></tr><tr><th scope="row">LED-RGB1</th><td>57</td><td>−33</td><td>71</td><td>tiger</td></tr></tbody></table></div>
+<div class="spalten"><p>Only indirectly. Ra, the general colour rendering index (CIE 13.3), and metamerism both follow from the lamp’s spectrum, but they answer different questions. Ra asks how far a lamp shifts the colours of eight fixed test samples, compared with a reference light of the same colour temperature. Metamerism asks whether two given materials still match each other when the light changes. R9 in the table is an extra test sample, a strong red.</p>
+<div class="tab"><table><thead><tr><th scope="col">Light</th><th scope="col">Ra</th><th scope="col">R9</th><th scope="col">Rf</th><th scope="col">Shows</th></tr></thead><tbody><tr><th scope="row">D65</th><td>100</td><td>100</td><td>100</td><td>nothing</td></tr><tr><th scope="row">A</th><td>100</td><td>100</td><td>100</td><td>bird</td></tr><tr><th scope="row">LED-BH1</th><td>92</td><td>73</td><td>85</td><td>octopus</td></tr><tr><th scope="row">LED-RGB1</th><td>57</td><td>−33</td><td>71</td><td>tiger</td></tr></tbody></table></div>
 <p>Daylight and the incandescent bulb both reach Ra 100, because they serve as their own reference. Still, the bird is invisible in one and plain to see in the other. A high Ra therefore does not protect a colour match. Nor does the newer fidelity index Rf (CIE 224:2017): it uses 99 samples instead of eight, but it too is an average over fixed samples and says nothing about one particular pair.</p>
-<p>There is a link, though. Lamps with narrow bands often have a low Ra, and they can weigh two spectra very differently from daylight. A low Ra is a reason to look more closely, a high one is no all-clear.</p>
-</div><div><h3>What this means for planning</h3>
-<dl><dt>Compare the pair, not the lamp</dt><dd>Put the actual materials side by side, under the lamp that will be installed and in daylight. With tunable light, check every setting that will be used.</dd>
+<p>There is a link, though. Lamps with narrow bands often have a low Ra, and they can weigh two spectra very differently from daylight. A low Ra is a reason to look more closely, a high one is no all-clear.</p></div>
+<h3>What this means for planning</h3>
+<dl class="breit"><dt>Compare the pair, not the lamp</dt><dd>Put the actual materials side by side, under the lamp that will be installed and in daylight. With tunable light, check every setting that will be used.</dd>
 <dt>Prefer the same pigments</dt><dd>If two materials have the same reflectance curve and do not fluoresce, they match under every lamp. Different materials, such as paint, textile, laminate and print, rarely share a curve. Where they must match, ask for spectral data, or plan a visible difference instead of a near match.</dd>
 <dt>Ask for the spectrum</dt><dd>Kelvin and Ra are not enough. With the lamp’s spectrum and the measured reflectance of both materials, the ΔE of the pair can be calculated, as on this page.</dd>
 <dt>Specify Ra and R9 for what they do</dt><dd>They help skin, wood and food look natural. That is a separate requirement from matching.</dd>
 <dt>Check again after changes</dt><dd>A replacement lamp with the same kelvin and Ra can have another spectrum, and a new batch of material can have other pigments. Let more than one person look, because eyes differ.</dd></dl>
-</div><div><h3>Colour values</h3>
-<div class="tab"><table id="werte"></table></div>
-<p>L* a* b* for the 10° observer, with each lamp’s own white as reference. ΔE is CIEDE2000 against the plain wall under the same lamp. For a pair that matches in daylight, this is the idea behind the CIE special metamerism index for a change of illuminant.</p>
+<h3>Colour values</h3>
+<div class="neben"><div class="tab"><table id="werte"></table></div>
+<div><p>L* a* b* for the 10° observer, with each lamp’s own white as reference. ΔE is CIEDE2000 against the plain wall under the same lamp. For a pair that matches in daylight, this is the idea behind the CIE special metamerism index for a change of illuminant.</p>
+<h3>From spectrum to screen</h3>
+<p>The wall colours are XYZ values adapted with a Bradford transform, 72 % of the way from the lamp’s white to D65, so some of the warmth stays. Then they are made 2.05 times brighter and converted to sRGB; values outside its range are clipped. The ΔE figures are calculated before these steps.</p></div></div>
 <h3>Lamps and paints, <span id="nm"></span></h3>
-<div id="kurven" tabindex="0" role="slider" aria-label="Read the curves at a wavelength" aria-valuemin="380" aria-valuemax="780"></div>
-<div class="skala achse"><span>380 nm</span><span>580 nm</span><span>780 nm</span></div>
-<p>Move across the curves to read them. Where a lamp sends little light or the eye is hardly sensitive, as above 700 nm, a paint can do almost anything without being seen. The red peaks of the two LEDs sit about 10 nm apart, and in between blue and red LED-RGB1 has a separate green peak where LED-BH1 has a broad phosphor glow. The incandescent bulb has no peaks at all: it rises steadily from blue to red. That is enough to weigh the same paint differently.</p>
+<div class="neben"><div><div id="kurven" tabindex="0" role="slider" aria-label="Read the curves at a wavelength" aria-valuemin="380" aria-valuemax="780"></div>
+<div class="skala achse"><span>380 nm</span><span>580 nm</span><span>780 nm</span></div></div>
+<div><p>Move across the curves to read them. Where a lamp sends little light or the eye is hardly sensitive, as above 700 nm, a paint can do almost anything without being seen. The red peaks of the two LEDs sit about 10 nm apart, and in between blue and red LED-RGB1 has a separate green peak where LED-BH1 has a broad phosphor glow. The incandescent bulb has no peaks at all: it rises steadily from blue to red. That is enough to weigh the same paint differently.</p>
 <h3>How exact is the match?</h3>
 <p id="de"></p>
 <p>In daylight the wall is exactly one colour for the CIE 10° observer. Real eyes and real daylight vary, so a trace can show: between any two paints up to ΔE 2.9 for the 2° observer, and up to ΔE 2.0 under D50, a warmer daylight. An animal that should stay hidden under a lamp vanishes for the 10° observer and leaves the 2° observer a trace of at most ΔE 2.3.</p>
-<p>In a simulation of red-green colour vision deficiency (deuteranopia) all three animals stay visible, but more faintly.</p><h3>From spectrum to screen</h3>
-<p>The wall colours are XYZ values adapted with a Bradford transform, 72 % of the way from the lamp’s white to D65, so some of the warmth stays. Then they are made 2.05 times brighter and converted to sRGB; values outside its range are clipped. The ΔE figures are calculated before these steps.</p>
-</div></div>
+<p>In a simulation of red-green colour vision deficiency (deuteranopia) all three animals stay visible, but more faintly.</p></div></div>
 </details>
 <footer>Spectral data from <a href="https://www.colour-science.org/">colour-science 0.4.7</a>, Copyright Colour Developers, BSD-3-Clause. Source of the data: CIE 015:2018 and CIE 224:2017, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, modified. <a href="LICENSES.txt">All licences</a><div id="fuss"><a href="../album/index.html">Album</a><small id="copyright">© Axel Groß 2026</small></div></footer>
 </main>
 <script src="data.js"></script>
-<script src="sketch.js?v=2"></script></body></html>
+<script src="sketch.js?v=3"></script></body></html>
